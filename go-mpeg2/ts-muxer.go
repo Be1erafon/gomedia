@@ -86,7 +86,12 @@ func (mux *TSMuxer) AddStream(cid TS_STREAM_TYPE) uint16 {
     sid := mux.stream_pid
     tmpstream := NewPESStream(sid, cid)
     mux.stream_pid++
-    mux.pat.pmts[0].streams = append(mux.pat.pmts[0].streams, tmpstream)
+    pmt := mux.pat.pmts[0]
+    if mux.pat_period != 0 {
+        pmt.version_number = (pmt.version_number + 1) & 0x1f
+        mux.pat_period = 0 // Emit the updated tables on the next write.
+    }
+    pmt.streams = append(pmt.streams, tmpstream)
     return sid
 }
 
